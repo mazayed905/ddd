@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>مقرر الخبرة العملية في التدريب الرياضي — LMS</title>
+<style>
+:root{--bg:#0b1220;--card:#111b33;--text:#eaf0ff;--muted:#b9c3e6;--line:rgba(255,255,255,.10);
+--accent:#4ea1ff;--ok:#38d996;--shadow:0 18px 45px rgba(0,0,0,.45);--winW:min(980px,92vw);--winH:min(74vh,720px);
+font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+*{box-sizing:border-box} html,body{height:100%}
+body{margin:0;color:var(--text);overflow:hidden;
+background:radial-gradient(1000px 600px at 20% 10%, rgba(78,161,255,.18), transparent 55%),
+radial-gradient(900px 700px at 50% 95%, rgba(56,217,150,.10), transparent 60%),
+linear-gradient(180deg,#070b14,var(--bg));}
+a{color:#7cdbff}
+.app{height:100%;display:flex;flex-direction:column}
+.ticker,.bottom{display:flex;align-items:center;gap:10px;padding:0 12px;backdrop-filter:blur(10px)}
+.ticker{height:44px;border-bottom:1px solid var(--line);background:rgba(17,27,51,.55)}
+.bottom{position:fixed;left:0;right:0;bottom:0;height:52px;border-top:1px solid var(--line);background:rgba(17,27,51,.70);z-index:9999}
+.label{font-weight:900;border-radius:999px;padding:0 10px;height:30px;display:flex;align-items:center;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.18)}
+.ticker .label{color:#7cdbff;border-color:rgba(124,219,255,.35);background:rgba(124,219,255,.08)}
+.bottom .label{color:var(--ok);border-color:rgba(56,217,150,.35);background:rgba(56,217,150,.08)}
+.marquee{flex:1;position:relative;overflow:hidden;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,.10);background:rgba(0,0,0,.18)}
+.track{position:absolute;top:0;white-space:nowrap;line-height:30px;font-weight:700;font-size:13px;color:var(--muted);will-change:transform}
+.track span{margin-inline:18px;color:rgba(234,240,255,.92)} .dot{opacity:.55}
+header{padding:14px 16px 8px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+h1{margin:0;font-size:18px} p{margin:0;color:var(--muted);font-size:13px;line-height:1.4;max-width:70ch}
+.pill{border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.18);padding:7px 10px;border-radius:999px;color:var(--muted);font-size:12px;display:flex;align-items:center;gap:8px}
+.pill b{color:var(--text)} .pill button{all:unset;cursor:pointer;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(78,161,255,.10);color:var(--text);font-weight:900;font-size:12px}
+.pill button:hover{background:rgba(78,161,255,.18)}
+main{flex:1;overflow:auto;padding:0 16px 76px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.card{grid-column:span 6;background:linear-gradient(180deg,rgba(17,27,51,.80),rgba(15,23,48,.70));
+border:1px solid rgba(255,255,255,.10);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);
+padding:14px;display:flex;flex-direction:column;gap:10px;min-height:150px}
+.card.wide{grid-column:span 12}
+.card h2{margin:0;font-size:15px}
+.sub{color:var(--muted);font-size:12.5px;line-height:1.55;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.btn{cursor:pointer;user-select:none;border:1px solid rgba(255,255,255,.12);background:rgba(78,161,255,.10);
+color:var(--text);padding:10px 12px;border-radius:14px;font-weight:900;font-size:13px;display:flex;align-items:center;gap:8px}
+.btn:hover{background:rgba(78,161,255,.18)} .btn.secondary{background:rgba(0,0,0,.18)} .btn.secondary:hover{background:rgba(0,0,0,.28)}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px} .tag{font-size:11px;padding:5px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.14)}
+.desktop{position:fixed;inset:0;pointer-events:none}
+.window{position:absolute;width:var(--winW);height:var(--winH);background:linear-gradient(180deg,rgba(17,27,51,.92),rgba(15,23,48,.90));
+border:1px solid rgba(255,255,255,.12);border-radius:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;user-select:none}
+.window.hidden{display:none}
+.winbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-bottom:1px solid rgba(255,255,255,.10);background:rgba(0,0,0,.18);cursor:grab}
+.winbar:active{cursor:grabbing}
+.wtitle{display:flex;align-items:center;gap:10px;min-width:0}
+.wtitle .w-dot{width:10px;height:10px;border-radius:999px;background:rgba(78,161,255,.85);box-shadow:0 0 0 4px rgba(78,161,255,.10)}
+.wtitle b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
+.wcontrols{display:flex;gap:8px}
+.icbtn{width:34px;height:30px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.14);cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(234,240,255,.92);font-weight:900}
+.icbtn:hover{background:rgba(0,0,0,.26)} .icbtn.close{border-color:rgba(255,107,107,.35)} .icbtn.close:hover{background:rgba(255,107,107,.10)}
+.icbtn.primary{border-color:rgba(78,161,255,.35)} .icbtn.primary:hover{background:rgba(78,161,255,.12)}
+.winbody{flex:1;overflow:auto;padding:14px;user-select:text;background:linear-gradient(180deg,rgba(0,0,0,.10),transparent 45%)}
+.winbody h3{margin:0 0 8px;font-size:16px} .winbody p,.winbody li{line-height:1.7;color:rgba(234,240,255,.92)}
+.note{border:1px dashed rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;background:rgba(0,0,0,.16);color:var(--muted);font-size:12.5px;margin:10px 0}
+.media{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0} .mcard{flex:1 1 260px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:10px 12px}
+.mcard b{display:block;margin-bottom:6px}
+.winfooter{border-top:1px solid rgba(255,255,255,.10);padding:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(0,0,0,.14)}
+.zoom{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px} .zval{min-width:48px;text-align:center;color:var(--text);font-weight:900}
+.resizer{position:absolute;left:8px;bottom:8px;width:18px;height:18px;border-left:2px solid rgba(255,255,255,.22);border-bottom:2px solid rgba(255,255,255,.22);transform:skewX(-18deg);cursor:nwse-resize;opacity:.7}
+.dock{position:fixed;left:12px;bottom:54px;display:flex;gap:8px;flex-wrap:wrap;z-index:9998;pointer-events:none}
+.dockbtn{pointer-events:auto;cursor:pointer;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.25);color:var(--text);padding:8px 10px;border-radius:999px;font-weight:900;font-size:12px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dockbtn:hover{background:rgba(0,0,0,.35)}
+@media (max-width:880px){.card{grid-column:span 12} header{flex-direction:column;align-items:stretch}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="ticker">
+    <div class="label">تحليل سريع</div>
+    <div class="marquee" id="topMarquee"><div class="track" id="topTrack"></div></div>
+    <div class="pill" title="حفظ محلي على الجهاز">⏱️ <b id="liveTimer">00:00:00</b> <span style="color:var(--ok);font-weight:900">نشط</span></div>
+  </div>
+
+  <header>
+    <div>
+      <h1>المقرر الإلكتروني — الخبرة العملية في التدريب الرياضي</h1>
+      <p>صفحة واحدة (HTML) بنوافذ منبثقة. أزرار: فتح/إغلاق/تصغير/تكبير + تكبير محتوى النافذة. أسفل: شريط إحصاءات. أعلى: شريط تحليل متحرك عكس الاتجاه.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+      <div class="pill">📅 اليوم: <b id="today"></b></div>
+      <div class="pill">🧩 عدد الوحدات: <b id="unitCount"></b></div>
+      <div class="pill">🧹 <button id="resetBtn" type="button">تصفير</button></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid" id="cards"></div>
+    <div class="card wide">
+      <h2>تعليمات سريعة</h2>
+      <p class="sub">افتحي درسًا → نافذة منبثقة. (—) تصغير إلى الشريط الجانبي. (⛶) تكبير/استعادة. (+/−) تكبير/تصغير المحتوى. (Esc) يغلق أعلى نافذة.</p>
+      <div class="actions">
+        <div class="btn secondary" id="openDashboard">📊 لوحة المتابعة</div>
+        <div class="btn secondary" id="openGuide">🧭 دليل LMS</div>
+      </div>
+    </div>
+  </main>
+
+  <div class="desktop" id="desktop"></div>
+  <div class="dock" id="dock"></div>
+
+  <div class="bottom">
+    <div class="label">إحصاءات</div>
+    <div class="marquee" id="bottomMarquee"><div class="track" id="bottomTrack"></div></div>
+    <div class="pill">🕒 آخر دخول: <b id="lastVisit">—</b></div>
+  </div>
+</div>
+
+<script>
+const COURSE = {
+  units: [
+    { id:"u1", title:"الأهداف السلوكية للوحدة التدريبية", tags:["SMART","ABCD","Bloom","تقويم"],
+      summary:"صياغة أهداف قابلة للقياس (معرفي/مهاري/وجداني) وربطها بالتقويم.",
+      body:`<h3>الأهداف السلوكية</h3>
+      <p><b>الصياغة:</b> سلوك + شرط + معيار.</p>
+      <ul><li><b>SMART</b>: محدد/قابل للقياس/قابل للتحقق/مرتبط/زمني.</li><li><b>ABCD</b>: Audience + Behavior + Condition + Degree.</li></ul>
+      <div class="note">مهمة: اكتبي 6 أهداف (2 معرفي/2 مهاري/2 وجداني) مع معيار لكل هدف.</div>
+      <div class="media">
+        <div class="mcard"><b>فيديو (بحث)</b><a target="_blank" rel="noreferrer" href="https://www.youtube.com/results?search_query=ABCD+learning+objectives">ABCD Objectives</a></div>
+        <div class="mcard"><b>مرجع</b><a target="_blank" rel="noreferrer" href="https://www.shapeamerica.org/">SHAPE America</a></div>
+      </div>`},
+    { id:"u2", title:"تصميم الوحدة التدريبية (Session Design)", tags:["تسلسل حمل","اختيار تمرينات","تدرج","إدارة زمن"],
+      summary:"خطوات تصميم الحصة: إحماء → رئيس → تهدئة، وتدرج وتسلسل حمل.",
+      body:`<h3>Session Design</h3>
+      <ol><li>هدف/هدفين سلوكيين</li><li>إحماء عام→خاص</li><li>جزء رئيس: تسلسل حمل + تدرج + راحة</li><li>تهدئة + تقويم سريع</li></ol>
+      <div class="note">مؤشر جودة: وضوح الهدف، انتقالات، زمن، سلامة.</div>
+      <div class="media">
+        <div class="mcard"><b>قالب (بحث)</b><a target="_blank" rel="noreferrer" href="https://www.google.com/search?q=session+plan+template+sport+coaching">Session Plan Template</a></div>
+        <div class="mcard"><b>فيديو (بحث)</b><a target="_blank" rel="noreferrer" href="https://www.youtube.com/results?search_query=how+to+design+a+training+session+coaching">Design a session</a></div>
+      </div>`},
+    { id:"u3", title:"الأخلاقيات وسرية البيانات وصورة المدرب المهنية", tags:["أخلاقيات","خصوصية","سرية"],
+      summary:"مبادئ السلوك المهني، الموافقات، حماية البيانات، والهوية المهنية.",
+      body:`<h3>الأخلاقيات والخصوصية</h3>
+      <ul><li>احترام وعدم تمييز</li><li>موافقة قبل تصوير/جمع بيانات</li><li>تقليل البيانات وتخزين آمن</li><li>فصل الحسابات الشخصية عن المهنية</li></ul>
+      <div class="note">نقاش: موقف أخلاقي + تصرفك كمتدربة.</div>
+      <div class="media">
+        <div class="mcard"><b>Privacy</b><a target="_blank" rel="noreferrer" href="https://www.unesco.org/en/privacy">UNESCO</a></div>
+        <div class="mcard"><b>Data Protection</b><a target="_blank" rel="noreferrer" href="https://www.coe.int/en/web/data-protection">Council of Europe</a></div>
+      </div>`},
+    { id:"u4", title:"إدارة السلامة والمخاطر في التدريب والملاعب", tags:["مخاطر","طوارئ","إصابات"],
+      summary:"تقييم المخاطر، الإحماء الآمن، التعامل مع الإصابات، وخطة طوارئ.",
+      body:`<h3>السلامة والمخاطر</h3>
+      <ul><li>تقييم بيئة الملعب (سطح/حرارة/أدوات)</li><li>إحماء آمن وتدرج شدة</li><li>إجراءات إصابات شائعة: إيقاف/تقييم/إحالة</li><li>بروتوكول طوارئ: اتصال/إسعاف/توثيق</li></ul>
+      <div class="note">نشاط: املئي قائمة فحص ملعب وحددي 3 إجراءات تصحيح.</div>
+      <div class="media">
+        <div class="mcard"><b>First Aid</b><a target="_blank" rel="noreferrer" href="https://www.redcross.org/take-a-class/first-aid">American Red Cross</a></div>
+        <div class="mcard"><b>Sports Injuries</b><a target="_blank" rel="noreferrer" href="https://www.nhs.uk/live-well/exercise/sports-injuries/">NHS</a></div>
+      </div>`},
+    { id:"u5", title:"الأدوات المساعدة والبديلة في الوحدة التدريبية", tags:["بدائل","تكييف"],
+      summary:"بدائل الأدوات لتكييف التمرين للمستوى والبيئة دون تغيير الهدف.",
+      body:`<h3>الأدوات المساعدة والبديلة</h3>
+      <ul><li>كرات خفيفة/إسفنجية</li><li>أقماع/حواجز/سلالم أرضية</li><li>علامات أرضية/شريط</li><li>مطاط مقاومة</li></ul>
+      <div class="note">قاعدة: الأداة تخدم نفس الهدف.</div>
+      <div class="media">
+        <div class="mcard"><b>صور (CC)</b><a target="_blank" rel="noreferrer" href="https://commons.wikimedia.org/wiki/Category:Sports_training">Wikimedia</a></div>
+        <div class="mcard"><b>فيديو (بحث)</b><a target="_blank" rel="noreferrer" href="https://www.youtube.com/results?search_query=resistance+band+training+for+beginners">Resistance band</a></div>
+      </div>`},
+    { id:"u6", title:"الأجهزة والوسائط التكنولوجية الحديثة بالتدريب الرياضي", tags:["Wearables","Video","Testing","VBT","AMS"],
+      summary:"تقنيات التدريب: تتبع/فيديو/اختبارات/إدارة أحمال وتحويل البيانات لقرار.",
+      body:`<h3>تقنيات حديثة</h3>
+      <ul><li>Wearables</li><li>Video analysis</li><li>Testing</li><li>VBT</li><li>AMS</li></ul>
+      <div class="note">لا تجمعي بيانات دون قاعدة قرار (If→Then).</div>
+      <div class="media">
+        <div class="mcard"><b>FIFA EPTS</b><a target="_blank" rel="noreferrer" href="https://inside.fifa.com/innovation/standards/epts">FIFA EPTS</a></div>
+        <div class="mcard"><b>GPS (بحث)</b><a target="_blank" rel="noreferrer" href="https://www.youtube.com/results?search_query=GPS+tracking+in+sport+explained">YouTube</a></div>
+      </div>`},
+  ]
+};
+
+const cardsEl=document.getElementById("cards");
+document.getElementById("unitCount").textContent=COURSE.units.length;
+
+function iconFor(tags){
+  const t=(tags||[]).join(" ").toLowerCase();
+  if(t.includes("مخاطر")||t.includes("طوارئ")) return "🛡️";
+  if(t.includes("smart")||t.includes("abcd")) return "🎯";
+  if(t.includes("wearables")||t.includes("vbt")||t.includes("ams")) return "📡";
+  if(t.includes("أخلاقيات")||t.includes("خصوصية")) return "🧾";
+  return "📘";
+}
+cardsEl.innerHTML = COURSE.units.map(u=>`
+  <section class="card">
+    <h2>${iconFor(u.tags)} ${u.title}</h2>
+    <p class="sub">${u.summary}</p>
+    <div class="tagrow">${u.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+    <div class="actions">
+      <div class="btn" data-open="${u.id}">فتح الدرس</div>
+      <div class="btn secondary" data-open="${u.id}" data-mode="mini">فتح (صغير)</div>
+    </div>
+  </section>`).join("");
+
+/* Windows system */
+const desktop=document.getElementById("desktop");
+const dock=document.getElementById("dock");
+let zTop=50;
+const windows=new Map();
+function bringToFront(el){el.style.zIndex=(++zTop);}
+function createWindow(unit){
+  const el=document.createElement("div");
+  el.className="window hidden";
+  el.dataset.id=unit.id;
+  el.style.left=(40+Math.floor(Math.random()*60))+"px";
+  el.style.top=(90+Math.floor(Math.random()*50))+"px";
+  el.style.zIndex=(++zTop);
+  el.innerHTML=`
+    <div class="winbar">
+      <div class="wtitle"><span class="w-dot"></span><b>${unit.title}</b></div>
+      <div class="wcontrols">
+        <button class="icbtn" data-act="zoomout" title="تصغير المحتوى">−</button>
+        <button class="icbtn" data-act="zoomin" title="تكبير المحتوى">+</button>
+        <button class="icbtn" data-act="min" title="تصغير النافذة">—</button>
+        <button class="icbtn primary" data-act="max" title="تكبير/استعادة">⛶</button>
+        <button class="icbtn close" data-act="close" title="إغلاق">×</button>
+      </div>
+    </div>
+    <div class="winbody">${unit.body}</div>
+    <div class="winfooter"><div class="zoom">التكبير: <span class="zval">100%</span></div><div class="pill" style="padding:6px 10px;">📌 KPI واحد للحصة</div></div>
+    <div class="resizer" title="سحب لتغيير الحجم"></div>`;
+  desktop.appendChild(el);
+
+  const state={id:unit.id,title:unit.title,zoom:1,minimized:false,maximized:false,prev:null};
+  el.addEventListener("mousedown",()=>bringToFront(el));
+
+  el.querySelectorAll(".icbtn").forEach(btn=>{
+    btn.addEventListener("click",(e)=>{
+      e.stopPropagation();
+      const act=btn.dataset.act;
+      if(act==="close") closeWin(unit.id);
+      if(act==="min") minimizeWin(unit.id);
+      if(act==="max") toggleMax(unit.id);
+      if(act==="zoomin") changeZoom(unit.id,+0.1);
+      if(act==="zoomout") changeZoom(unit.id,-0.1);
+    });
+  });
+
+  el.querySelector(".winbar").addEventListener("mousedown",(e)=>startDrag(e,el));
+  el.querySelector(".resizer").addEventListener("mousedown",(e)=>startResize(e,el));
+
+  windows.set(unit.id,{el,state});
+}
+function openWin(id,mode="normal"){
+  const unit=COURSE.units.find(x=>x.id===id); if(!unit) return;
+  Stats.bumpOpen(id);
+  if(!windows.get(id)) createWindow(unit);
+  const w=windows.get(id);
+  w.el.classList.remove("hidden");
+  bringToFront(w.el);
+  if(mode==="mini"){
+    w.el.style.width="min(520px, 92vw)";
+    w.el.style.height="min(58vh, 520px)";
+    w.el.style.left="18px";
+    w.el.style.top="88px";
+  }
+  w.state.minimized=false;
+  renderDock(); updateTickers();
+}
+function closeWin(id){
+  const w=windows.get(id); if(!w) return;
+  w.el.classList.add("hidden"); w.state.minimized=false; w.state.maximized=false;
+  renderDock(); updateTickers();
+}
+function minimizeWin(id){
+  const w=windows.get(id); if(!w) return;
+  w.el.classList.add("hidden"); w.state.minimized=true;
+  renderDock(); updateTickers();
+}
+function toggleMax(id){
+  const w=windows.get(id); if(!w) return;
+  const el=w.el, st=w.state;
+  if(!st.maximized){
+    st.prev={left:el.style.left,top:el.style.top,width:el.style.width,height:el.style.height};
+    el.style.left="10px"; el.style.top="54px";
+    el.style.width="calc(100vw - 20px)";
+    el.style.height="calc(100vh - 120px)";
+    st.maximized=true;
+  }else{
+    if(st.prev){el.style.left=st.prev.left; el.style.top=st.prev.top; el.style.width=st.prev.width||""; el.style.height=st.prev.height||"";}
+    st.maximized=false;
+  }
+  bringToFront(el);
+}
+function changeZoom(id,delta){
+  const w=windows.get(id); if(!w) return;
+  const body=w.el.querySelector(".winbody");
+  w.state.zoom=Math.max(0.7,Math.min(1.6,w.state.zoom+delta));
+  body.style.transformOrigin="top right";
+  body.style.transform=`scale(${w.state.zoom})`;
+  w.el.querySelector(".zval").textContent=Math.round(w.state.zoom*100)+"%";
+}
+
+/* Drag & resize */
+let drag=null;
+function startDrag(e,el){
+  if(e.button!==0) return;
+  bringToFront(el);
+  const r=el.getBoundingClientRect();
+  drag={el,ox:e.clientX-r.left,oy:e.clientY-r.top};
+  document.addEventListener("mousemove",onDrag);
+  document.addEventListener("mouseup",stopDrag);
+}
+function onDrag(e){
+  if(!drag) return;
+  drag.el.style.left=Math.max(10,Math.min(window.innerWidth-80,e.clientX-drag.ox))+"px";
+  drag.el.style.top=Math.max(54,Math.min(window.innerHeight-80,e.clientY-drag.oy))+"px";
+}
+function stopDrag(){drag=null; document.removeEventListener("mousemove",onDrag); document.removeEventListener("mouseup",stopDrag);}
+let resize=null;
+function startResize(e,el){
+  if(e.button!==0) return;
+  e.stopPropagation(); bringToFront(el);
+  const r=el.getBoundingClientRect();
+  resize={el,sx:e.clientX,sy:e.clientY,sw:r.width,sh:r.height};
+  document.addEventListener("mousemove",onResize);
+  document.addEventListener("mouseup",stopResize);
+}
+function onResize(e){
+  if(!resize) return;
+  const w=Math.max(360,Math.min(window.innerWidth-20, resize.sw+(resize.sx-e.clientX)));
+  const h=Math.max(260,Math.min(window.innerHeight-130, resize.sh+(e.clientY-resize.sy)));
+  resize.el.style.width=w+"px"; resize.el.style.height=h+"px";
+}
+function stopResize(){resize=null; document.removeEventListener("mousemove",onResize); document.removeEventListener("mouseup",stopResize);}
+
+/* Dock */
+function renderDock(){
+  const minimized=[...windows.values()].filter(w=>w.state.minimized);
+  dock.innerHTML=minimized.map(w=>`<button class="dockbtn" data-restore="${w.state.id}">📌 ${w.state.title}</button>`).join("");
+  dock.querySelectorAll(".dockbtn").forEach(b=>b.addEventListener("click",()=>openWin(b.dataset.restore)));
+}
+document.addEventListener("click",(e)=>{
+  const btn=e.target.closest("[data-open]");
+  if(btn) openWin(btn.dataset.open, btn.dataset.mode||"normal");
+});
+
+/* Extra windows */
+const extra={
+  dashboard:{id:"dashboard",title:"لوحة المتابعة",body:()=>`
+    <h3>لوحة المتابعة</h3>
+    <ul>
+      <li>زمن الجلسة: <b>${formatMs(Stats.sessionElapsed())}</b></li>
+      <li>وقت اليوم: <b>${formatMs(Stats.todayMs())}</b></li>
+      <li>مرات فتح الدروس: <b>${Stats.totalOpens()}</b></li>
+      <li>أكثر درس: <b>${Stats.mostOpenedTitle()||"—"}</b></li>
+    </ul>
+    <div class="note">نصيحة: KPI واحد للحصة + قرار If→Then.</div>`},
+  guide:{id:"guide",title:"دليل LMS",body:()=>`
+    <h3>دليل سريع</h3>
+    <ol>
+      <li>ارفعي هذا الملف كـ <b>index.html</b> (أو استضافة خارجية ثم رابط داخل LMS).</li>
+      <li>لكل وحدة: صفحة + رابط فيديو + اختبار قصير + مهمة.</li>
+      <li>فعلي الروبرك داخل المهمة.</li>
+    </ol>
+    <div class="media">
+      <div class="mcard"><b>Blackboard Help</b><a target="_blank" rel="noreferrer" href="https://help.blackboard.com/">help.blackboard.com</a></div>
+      <div class="mcard"><b>Moodle Docs</b><a target="_blank" rel="noreferrer" href="https://docs.moodle.org/">docs.moodle.org</a></div>
+    </div>`}
+};
+function openExtra(which){
+  const x=extra[which]; if(!x) return;
+  if(!windows.get(x.id)){
+    createWindow({id:x.id,title:x.title,body:x.body()});
+  }else{
+    windows.get(x.id).el.querySelector(".winbody").innerHTML=x.body();
+  }
+  openWin(x.id,"mini");
+}
+document.getElementById("openDashboard").addEventListener("click",()=>openExtra("dashboard"));
+document.getElementById("openGuide").addEventListener("click",()=>openExtra("guide"));
+
+/* Stats */
+const LS_KEY="practical_experience_lms_stats_v1";
+const Stats={
+  data:null, sessionStart:Date.now(),
+  load(){const raw=localStorage.getItem(LS_KEY); this.data=raw?JSON.parse(raw):{lastVisit:null,totalMs:0,daily:{},opens:{},sessions:0};},
+  save(){localStorage.setItem(LS_KEY,JSON.stringify(this.data));},
+  startSession(){this.load(); this.data.sessions+=1; this.data.lastVisit=(new Date()).toISOString(); this.save();},
+  bumpOpen(id){this.load(); this.data.opens[id]=(this.data.opens[id]||0)+1; this.save();},
+  addMs(delta){this.load(); this.data.totalMs+=delta; const d=todayKey(); this.data.daily[d]=(this.data.daily[d]||0)+delta; this.save();},
+  todayMs(){this.load(); return this.data.daily[todayKey()]||0;},
+  totalOpens(){this.load(); return Object.values(this.data.opens).reduce((a,b)=>a+b,0);},
+  sessionElapsed(){return Date.now()-this.sessionStart;},
+  mostOpened(){this.load(); let best=null,bestN=-1; for(const [k,v] of Object.entries(this.data.opens)){if(v>bestN){bestN=v; best=k;}} return best?{id:best,count:bestN}:null;},
+  mostOpenedTitle(){const mo=this.mostOpened(); if(!mo) return null; const u=COURSE.units.find(x=>x.id===mo.id); return u?`${u.title} (${mo.count})`:mo.id;},
+  reset(){localStorage.removeItem(LS_KEY); this.startSession();}
+};
+function todayKey(){const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function formatMs(ms){const s=Math.floor(ms/1000); return `${String(Math.floor(s/3600)).padStart(2,"0")}:${String(Math.floor((s%3600)/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;}
+function formatDate(iso){if(!iso) return "—"; return (new Date(iso)).toLocaleString("ar-SA",{hour12:true});}
+
+Stats.startSession();
+document.getElementById("today").textContent = new Date().toLocaleDateString("ar-SA",{weekday:"long", year:"numeric", month:"long", day:"numeric"});
+document.getElementById("resetBtn").addEventListener("click",()=>{ if(confirm("تأكيد تصفير الإحصاءات؟")){Stats.reset(); updateTickers();} });
+
+/* Tickers */
+const topTrack=document.getElementById("topTrack");
+const bottomTrack=document.getElementById("bottomTrack");
+function estimateCompletion(){
+  const timeScore=Math.min(60,Math.round((Stats.todayMs()/(20*60*1000))*60));
+  const openScore=Math.min(40,Stats.totalOpens()*6);
+  return Math.min(100,timeScore+openScore);
+}
+function setMarquee(trackEl,items){
+  const html=items.map(t=>`<span>${t}</span><span class="dot">•</span>`).join(" ");
+  trackEl.innerHTML=html+" "+html;
+}
+function updateTickers(){
+  setMarquee(topTrack,[
+    `⏱️ وقت اليوم: ${formatMs(Stats.todayMs())}`,
+    `🪄 أكثر درس: ${Stats.mostOpenedTitle()||"—"}`,
+    `📌 مرات الفتح: ${Stats.totalOpens()}`,
+    `✅ تقدير إنجاز اليوم: ${estimateCompletion()}%`,
+    `🧭 نصيحة: KPI واحد + قرار If→Then`
+  ]);
+  const active=[...windows.values()].filter(w=>!w.el.classList.contains("hidden")).length;
+  setMarquee(bottomTrack,[
+    `📚 وحدات: ${COURSE.units.length}`,
+    `🪟 نوافذ مفتوحة: ${active}`,
+    `🔎 مرات فتح: ${Stats.totalOpens()}`,
+    `🕒 إجمالي وقت: ${formatMs(Stats.data?.totalMs||0)}`,
+    `🧾 جلسات: ${Stats.data?.sessions||0}`,
+    `💡 حفظ محلي`
+  ]);
+}
+updateTickers();
+
+let topX=0,bottomX=0;
+function animate(){
+  topX+=0.7; bottomX-=0.9;
+  const topW=topTrack.scrollWidth/2, bottomW=bottomTrack.scrollWidth/2;
+  if(topX>topW) topX=0;
+  if(Math.abs(bottomX)>bottomW) bottomX=0;
+  topTrack.style.transform=`translateX(${topX}px)`;
+  bottomTrack.style.transform=`translateX(${bottomX}px)`;
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+/* Timer loop */
+document.getElementById("lastVisit").textContent = formatDate(Stats.data?.lastVisit);
+let lastTick=Date.now();
+setInterval(()=>{
+  const now=Date.now(), delta=now-lastTick; lastTick=now;
+  Stats.addMs(delta);
+  document.getElementById("liveTimer").textContent = formatMs(Stats.sessionElapsed());
+  document.getElementById("lastVisit").textContent = formatDate(Stats.data?.lastVisit);
+  if(windows.get("dashboard") && !windows.get("dashboard").el.classList.contains("hidden")){
+    windows.get("dashboard").el.querySelector(".winbody").innerHTML=extra.dashboard.body();
+  }
+  updateTickers();
+},1000);
+
+/* ESC closes topmost */
+document.addEventListener("keydown",(e)=>{
+  if(e.key==="Escape"){
+    const list=[...windows.values()].filter(w=>!w.el.classList.contains("hidden"));
+    if(list.length){
+      const top=list.sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];
+      closeWin(top.state.id);
+    }
+  }
+});
+</script>
+</body>
+</html>
